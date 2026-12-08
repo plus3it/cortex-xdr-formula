@@ -91,7 +91,7 @@ Extract signing-key from S3-hosted ZIP archive:
     - onchanges_in:
       - cmd: 'Import extracted signing-key'
     - onlyif:
-      - '[[ $( file /tmp/cortex_signing.key ) =~ "Zip archive data" ]]'
+      - '[[ $( file {{ local_file_name }} ) =~ "Zip archive data" ]]'
     - skip_verify: True
     - source: '{{ local_file_name }}'
     - user: root
