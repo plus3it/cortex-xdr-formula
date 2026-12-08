@@ -9,24 +9,23 @@
 ## cortex-xdr: # Top-level pillar-key
 ##   lookup:
 
-## OS/Platform - Currently, only RHEL and derivatives are supported:
-##     enterprise_linux:
+## Information about the package. Currently, only RHEL derivatives and
+## Windows are supported
+##     pkg:
 
-## Information about the installation-archive file
-##       archive:
+## Where to download archive-file from (Linux; Format: GZIPed TAR file)
+##       source:  https://<ARCHIVE_SERVER_FQDN>/<PATH_TO_ARCHIVE_FILE>
 
-## Where to download archive-file from (Format: GZIPed TAR file)
-##         source:  https://<ARCHIVE_SERVER_FQDN>/<PATH_TO_ARCHIVE_FILE>
+## Where to download archive checksum-file from (Linux; Format: ASCII text-file)
+##       source_hash: https://<ARCHIVE_SERVER_FQDN>/<PATH_TO_ARCHIVE_FILE>.SHA256
 
-## Where to download archive checksum-file from (Format: ASCII text-file)
-##         source_hash: https://<ARCHIVE_SERVER_FQDN>/<PATH_TO_ARCHIVE_FILE>.SHA256
+## Location of the key used to sign the RPM (Linux)
+##       signing_key: https://docs-cortex.paloaltonetworks.com/v/u/cortex-xdr-agent.zip
 
-## Name of the RPM contained within the installation-archive fileW
-##         rpm_name: cortex-8.9.0.137291.rpm
+## Version of the agent to install through winrepo (Windows)
+##       version: 9.1.0.20768
 
-## Location of the key used to sign the RPM (from 'rpm_name')
-##         pkg_signing_key: https://docs-cortex.paloaltonetworks.com/v/u/cortex-xdr-agent.zip
-
-## The systemd service-unit name: this allows overriding the default,
-## `traps_pmd.service` set in the .../parameters/defaults.yaml file
-##       service_name: traps_pmd.service
+## The service name: this allows overriding the default set in the
+## .../parameters/os_family/ files (`traps_pmd.service` on Linux)
+##     service:
+##       name: traps_pmd.service

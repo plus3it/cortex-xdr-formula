@@ -12,16 +12,16 @@ It is primarily expected that this formula will be run via [P3](https://www.plus
 
 This formula expects to install the Cortex XDR agent using site-hosted installation files:
 * For Linux-based installation-targets, it is further expected that:
-    * The installation-RPM will be contained within a GZIP'ed, TAR-file. This file will typically be created throught the Cortex XDR server and made available for install via:
+    * The installation-RPM will be contained within a GZIP'ed, TAR-file. This file will typically be created through the Cortex XDR server.
     * The installation-RPM's signing-key will be hosted as a stand-alone file. This file may be a ZIP archive or a bare file (preferably with the file-type suffix `.asc`)
-* For Windows-based installation-targets, the installation file will need to be a MicroSoft Installer (MSI) file
+* For Windows-based installation-targets, the installation file will need to be a Microsoft Installer (MSI) file
 
 These files may be downloaded from:
 * An anonymous-fetch HTTP(S) URL
 * S3 bucket accessible from installation-target EC2s
 * Any other S3-type hosting-source supported by Python's Boto3 module
 
-This formula's actions are configurable throug a SaltStack [pillar](https://docs.saltproject.io/en/latest/topics/tutorials/pillar.html).
+This formula's actions are configurable through a SaltStack [pillar](https://docs.saltproject.io/en/latest/topics/tutorials/pillar.html).
 
 ## Available States
 
@@ -57,52 +57,48 @@ When enabled through `watchmaker`, the formula-contents will typically be instal
 
 Linux- and Windows-based installation-targets have different Pillar content-requirements:
 
-* For Linux-base installation-targets, the only _required_ configuration settings are the archive source URL and its source hash, i.e. `package:archive:source` and `package:archive:source_hash`. Those Pillar-keys' values are specific to the environment where this formula is used.
+* For Linux-based installation-targets, the only _required_ configuration settings are the archive source URL and its source hash, i.e. `pkg:source` and `pkg:source_hash`. Those Pillar-keys' values are specific to the environment where this formula is used.
 * For Windows-based installation-targets, no configuration settings are required[^1]
 
-All other settings (look through the project sls files for the string `salt.pillar.get`) are optional. The formula sets reasonable, sane defaults for optional settings.
+All other settings are optional. The formula sets reasonable, sane defaults for optional settings (see `cortex-xdr/parameters/defaults.yaml`, `cortex-xdr/parameters/os_family/RedHat.yaml` and `cortex-xdr/parameters/os_family/Windows.yaml`).
 
 All settings must be located in the Salt Pillar, within the `cortex-xdr:lookup` dictionary. When executed through watchmaker, the typical location for this file will be `/srv/watchmaker/salt/pillar/common/cortex-xdr/init.sls` (Linux) or `C:\Watchmaker\Salt\srv\Pillar\common\cortex-xdr\init.sls` (Windows).
 
-Note: the `pillar.example` file in this project's root-directory contains basic infomation similar to that enumerated in the following sub-sections.
+Note: the `pillar.example` file in this project's root-directory contains basic information similar to that enumerated in the following sub-sections.
 
 
-### `cortex-xdr:lookup:enterprise_linux:archive:source`
+### `cortex-xdr:lookup:pkg:source`
 
-URL to the Cortex XDR agent archive-file.
+URL to the Cortex XDR agent archive-file (Linux).
 
->**Required**: `True`
-
-**Example**:
+>**Required**: `True` (Linux)
 
 ```yaml
 ---
 cortex-xdr:
   lookup:
-    enterprise_linux:
-      archive:
-        source:  https://<ARCHIVE_SERVER_FQDN>/<PATH_TO_ARCHIVE_FILE>
+    pkg:
+      source: https://<ARCHIVE_SERVER_FQDN>/<PATH_TO_ARCHIVE_FILE>
 ```
 
 
-### `cortex-xdr:lookup:enterprise_linux:archive:source_hash`
+### `cortex-xdr:lookup:pkg:source_hash`
 
-URL to the Cortex XDR agent archive-file's validation hash-file.
+URL to the Cortex XDR agent archive-file's validation hash-file (Linux).
 
->**Required**: `True`
+>**Required**: `True` (Linux)
 
 ```yaml
 ---
 cortex-xdr:
   lookup:
-    enterprise_linux:
-      archive:
-        source_hash: https://<ARCHIVE_SERVER_FQDN>/<PATH_TO_ARCHIVE_FILE>.SHA256
+    pkg:
+      source_hash: https://<ARCHIVE_SERVER_FQDN>/<PATH_TO_ARCHIVE_FILE>.SHA256
 ```
 
-### `cortex-xdr:lookup:enterprise_linux:archive:rpm_name`
+### `cortex-xdr:lookup:pkg:signing_key`
 
-Name of the RPM contained within the installation-archive file (Not currently used)
+Location of the key used to sign the Cortex XDR agent RPM (Linux). The default is `https://docs-cortex.paloaltonetworks.com/v/u/cortex-xdr-agent.zip`.
 
 >**Required**: `False`
 
@@ -110,14 +106,19 @@ Name of the RPM contained within the installation-archive file (Not currently us
 ---
 cortex-xdr:
   lookup:
-    enterprise_linux:
-      archive:
-        rpm_name: cortex-8.9.0.137291.rpm
+    pkg:
+      signing_key: https://<KEY_SERVER_FQDN>/<PATH_TO_KEY_FILE>.asc
 ```
 
-### `cortex-xdr:lookup:enterprise_linux:service_name`
+### `cortex-xdr:lookup:pkg:name`
 
-The systemd service-unit name: this allows overriding the default, `traps_pmd.service` set in the `cortex-xdr/parameters/defaults.yaml` file. This pillar-item is not typically used, currently. It exists mainly to support the eventuality that the product-owners opt to change the name systemd service's unit-name.
+Name of the package. The default is `cortex-agent` on both Linux and Windows. On Windows, this is the winrepo package-name.
+
+>**Required**: `False`
+
+### `cortex-xdr:lookup:pkg:version`
+
+Version of the Windows agent to install through winrepo. The default is set in `cortex-xdr/parameters/os_family/Windows.yaml`.
 
 >**Required**: `False`
 
@@ -125,8 +126,34 @@ The systemd service-unit name: this allows overriding the default, `traps_pmd.se
 ---
 cortex-xdr:
   lookup:
-    enterprise_linux:
-      service_name: traps_pmd.service
+    pkg:
+      version: 9.1.0.20768
+```
+
+### `cortex-xdr:lookup:pkg:dearchive_path`
+
+Directory where the Linux installation-archive is extracted. The default is `/tmp/config-xdr_unroll.d`.
+
+>**Required**: `False`
+
+### `cortex-xdr:lookup:config:dir`
+
+Directory where the agent's `cortex.conf` is installed (Linux). The default is `/etc/panw`.
+
+>**Required**: `False`
+
+### `cortex-xdr:lookup:service:name`
+
+The service name: this allows overriding the default, `traps_pmd.service` (Linux) or `cyserver` (Windows). It is set in the files under `cortex-xdr/parameters/os_family/`.
+
+>**Required**: `False`
+
+```yaml
+---
+cortex-xdr:
+  lookup:
+    service:
+      name: traps_pmd.service
 ```
 
 ## Standalone Execution
@@ -199,4 +226,4 @@ If not using a watchmaker-based configuration-setup, more-generic, pure-Saltstac
 
 [^1]: The windows-based installer uses SaltStack's [winrepo](https://docs.saltproject.io/en/latest/topics/windows/windows-package-manager.html) capability. This formula expects that something like the [P3 watchmaker-salt-content](https://github.com/plus3it/watchmaker-salt-content) project will be used to properly set up the winrepo content.
 [^2]: "Splatting" can provide greater reliability when passing more-complex arguments via PowerShell
-[^3]: When invoking through powershell, it's recommended to prefix the command with the `&` "operator" (see: [Vendor DOcumentation](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_operators?view=powershell-7.5#call-operator-))
+[^3]: When invoking through powershell, it's recommended to prefix the command with the `&` "operator" (see: [Vendor Documentation](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_operators?view=powershell-7.5#call-operator-))
