@@ -4,7 +4,7 @@
 {%- set tplroot = tpldir.split('/')[0] %}
 {%- from tplroot ~ "/map.jinja" import mapdata as cortex_xdr with context %}
 
-Install Cortex XDR Agent:
+Install Cortex XDR agent:
   pkg.installed:
     - allow_updates: True
     - name: '{{ cortex_xdr.pkg.name }}'

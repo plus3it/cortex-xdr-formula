@@ -14,4 +14,4 @@ Ensure Cortex XDR agent is Running:
     - enable: True
     - name: '{{ cortex_xdr.service.name }}'
     - require:
-      - sls: {{ sls_package_install }}
+      - pkg: 'Install Cortex XDR agent'
