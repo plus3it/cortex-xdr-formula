@@ -82,7 +82,7 @@ cortex-agent:
   winrepo:
     versions:
       '8.8.0.12050':
-         installer: 's3://<INSTALLER_REPO_BUCKET>/cortex-xdr/Windows_Agent_Pkg-v88012050._x64.msi'
+         installer: 's3://<INSTALLER_REPO_BUCKET>/cortex-xdr/Windows_Agent_Pkg-v88012050_x64.msi'
 ```
 
 In the above, the `scc:winrepo:versions` content ships with the default project-content for the [`watchmaker-salt-content`](https://github.com/plus3it/watchmaker-salt-content) project. This winrepo content supports the running of the SCC utility on Windows. This content may be replaced, modified or added to. The above shows how to add the `cortex-agent` winrepo content.
