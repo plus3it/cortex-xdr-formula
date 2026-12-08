@@ -1,8 +1,8 @@
-Uninstall Cortex XDR Agent
+Uninstall Cortex XDR Agent:
   test.show_notification:
     - text: |-
         ---------------------------------------------
-        Cortex XDR Agent for Windows implmenents
+        Cortex XDR Agent for Windows implements
         "anti-tampering" controls. Even if the
         uninstall password is provided, the control
         server usually will not trust it. Performing
