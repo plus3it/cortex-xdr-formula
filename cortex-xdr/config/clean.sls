@@ -9,8 +9,8 @@
 include:
   - {{ sls_service_clean }}
 
-Nuke the Cortex Config-dir ({{ cortex_xdr.config_dir }}):
+Nuke the Cortex Config-dir ({{ cortex_xdr.config.dir }}):
   file.absent:
-    - name: {{ cortex_xdr.config_dir }}
+    - name: {{ cortex_xdr.config.dir }}
     - require:
       - sls: {{ sls_service_clean }}

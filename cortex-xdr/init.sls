@@ -3,5 +3,4 @@
 
 include:
   - .package
-  - .config
   - .service

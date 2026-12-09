@@ -21,7 +21,7 @@ jobs:
     with:
       salt-os-version: ${{ matrix.os_version }}
       salt-state: ${{ matrix.salt_state }}
-      salt-pillar-root: ${{ matrix.salt_pillar_root }}}
+      salt-pillar-root: ${{ matrix.salt_pillar_root }}
 
   windows:
     uses: plus3it/actions-workflows/.github/workflows/test-salt-windows.yml@a6e41877e630b2e3f15b265c2567cfb1076b1346
